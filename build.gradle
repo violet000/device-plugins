@@ -1,0 +1,32 @@
+plugins {
+    id 'maven-publish'
+}
+
+def repoSlug = System.getenv("GITHUB_REPOSITORY") ?: ""
+def owner = repoSlug.contains("/") ? repoSlug.split("/")[0] : "violet000"
+
+group = "com.github.${owner}"
+version = findProperty("versionName") ?: System.getenv("VERSION") ?: "1.0.0"
+
+def aarFileName = findProperty("aarFileName") ?: "DeviceAPI_ver20251103_release.aar"
+def aarArtifact = file("${rootDir}/${aarFileName}")
+
+if (!aarArtifact.exists()) {
+    throw new GradleException("AAR file not found: ${aarArtifact}. Use -PaarFileName=<file>.aar to specify.")
+}
+
+publishing {
+    publications {
+        release(MavenPublication) {
+            artifact(aarArtifact) {
+                extension "aar"
+            }
+            artifactId = findProperty("artifactId") ?: "deviceapi"
+
+            pom {
+                name = artifactId
+                description = "Published from local AAR via JitPack"
+            }
+        }
+    }
+}
